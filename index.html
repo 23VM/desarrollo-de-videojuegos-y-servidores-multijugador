@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelNet – Desarrollo de videojuegos y servidores multijugador</title>
+<meta name="description" content="Sitio informativo sobre cómo se crean los videojuegos y cómo funcionan los servidores multijugador.">
+<style>
+:root{--bg:#0d1020;--card:#171b33;--txt:#e8ebff;--mut:#a5abd6;--a:#00d4ff;--b:#8b5cf6;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.65}
+a{color:var(--a)}
+header{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(13,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid #262b52}
+.nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem}
+.logo{font-weight:800;font-size:1.3rem;color:var(--txt);text-decoration:none}
+.logo span{color:var(--a)}
+#btn{background:none;border:1px solid #3a4080;color:var(--txt);font-size:1.4rem;border-radius:8px;padding:.1rem .6rem;cursor:pointer}
+#menu{display:none;position:absolute;top:100%;left:0;right:0;background:#0d1020;flex-direction:column;list-style:none;border-bottom:1px solid #262b52}
+#menu.open{display:flex}
+#menu a{display:block;padding:.9rem 1.4rem;color:var(--txt);text-decoration:none;border-top:1px solid #1d2142}
+#menu a:hover,#menu a.act{color:var(--a)}
+section{max-width:1100px;margin:auto;padding:4.5rem 1.2rem 2rem}
+h2{font-size:1.7rem;margin-bottom:.4rem}
+h2::after{content:"";display:block;width:60px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b));margin:.5rem 0 1.2rem}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:1.5rem;background:radial-gradient(circle at 80% 10%,#8b5cf633,transparent 50%),radial-gradient(circle at 10% 90%,#00d4ff22,transparent 50%)}
+.hero h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1.1}
+.hero h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{font-size:1.2rem;color:var(--mut)}
+.btn{display:inline-block;padding:.8rem 1.5rem;border-radius:999px;background:linear-gradient(90deg,var(--a),var(--b));color:#06081a;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
+.grid{display:grid;gap:1rem;grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid #262b52;border-radius:16px;padding:1.2rem;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:var(--a)}
+.card h3{margin-bottom:.4rem;color:var(--a);font-size:1.1rem}
+.card p,.card li{color:var(--mut)}
+.card ul{padding-left:1.1rem}
+figure{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid #262b52}
+figure svg{display:block;width:100%;height:auto;background:#10142b}
+figcaption{padding:.7rem 1rem;font-size:.9rem;color:var(--mut)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.show{opacity:1;transform:none}
+.two{display:grid;gap:1.2rem;margin-top:1.2rem}
+table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.95rem}
+th,td{padding:.7rem;border-bottom:1px solid #262b52;text-align:left}
+th{color:var(--a)}
+.wrap{overflow-x:auto}
+.quiz{max-width:700px}
+.q{font-weight:700;margin:.5rem 0 1rem}
+.opt{display:block;width:100%;text-align:left;margin:.4rem 0;padding:.8rem 1rem;border-radius:10px;border:1px solid #3a4080;background:#10142b;color:var(--txt);cursor:pointer;font-size:1rem}
+.opt:hover{border-color:var(--a)}
+.opt.ok{background:#14532d;border-color:var(--ok)}
+.opt.bad{background:#7f1d1d;border-color:var(--bad)}
+#fb{min-height:1.6rem;margin:.6rem 0;color:var(--mut)}
+.src{list-style:none;display:grid;gap:1rem}
+.src li{background:var(--card);border:1px solid #262b52;border-radius:14px;padding:1rem}
+.src small{color:var(--mut);display:block}
+.sim{display:grid;gap:1rem}
+input[type=range]{width:100%;accent-color:var(--a)}
+.lane{position:relative;height:44px;background:#10142b;border-radius:999px;border:1px solid #262b52;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 .8rem;font-size:1.3rem}
+.dot{position:absolute;left:3rem;top:15px;width:14px;height:14px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a);animation:go var(--d,1s) ease-in-out infinite alternate}
+@keyframes go{to{transform:translateX(calc(var(--w,200px)))}}
+.badge{display:inline-block;padding:.2rem .8rem;border-radius:999px;font-weight:700;color:#06081a}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.chip{padding:.45rem 1rem;border-radius:999px;border:1px solid #3a4080;background:#10142b;color:var(--txt);cursor:pointer;font-size:.95rem}
+.chip.on{background:linear-gradient(90deg,var(--a),var(--b));color:#06081a;border-color:transparent;font-weight:700}
+tr.hide{display:none}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:360px;margin:1rem 0}
+.hole{aspect-ratio:1;border-radius:16px;background:#10142b;border:1px solid #3a4080;font-size:2rem;cursor:pointer;color:var(--txt)}
+.hole.t{background:#14335a;border-color:var(--a);transform:scale(1.05)}
+.stats{display:flex;gap:1.5rem;color:var(--mut);flex-wrap:wrap}
+.stats b{color:var(--a)}
+details{background:var(--card);border:1px solid #262b52;border-radius:12px;padding:.9rem 1rem;margin-top:.6rem}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--mut);margin-top:.5rem}
+footer{text-align:center;color:var(--mut);padding:2rem 1rem;border-top:1px solid #262b52;margin-top:2rem;font-size:.9rem}
+@media(min-width:760px){
+#btn{display:none}
+#menu{display:flex!important;position:static;flex-direction:row;border:0;background:none}
+#menu a{border:0;padding:.4rem .9rem}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c2,.two{grid-template-columns:1fr 1fr}
+.src{grid-template-columns:1fr 1fr}
+.hero{flex-direction:row;align-items:center;justify-content:space-between}
+.hero>*{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a class="logo" href="#inicio">Pixel<span>Net</span></a>
+<button id="btn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+<ul id="menu">
+<li><a href="#inicio">Inicio</a></li>
+<li><a href="#desarrollo">Desarrollo</a></li>
+<li><a href="#servidores">Servidores</a></li>
+<li><a href="#juego">Juego</a></li>
+<li><a href="#quiz">Quiz</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ul></div></header>
+
+<main>
+<section id="inicio" class="hero">
+<div>
+<p class="lema">🎮 Crea mundos, conecta jugadores</p>
+<h1>Bienvenido a <span>PixelNet</span></h1>
+<p style="margin:1rem 0 1.5rem;color:var(--mut)">Un sitio educativo sobre cómo nace un videojuego y cómo los servidores permiten que miles de personas jueguen juntas al mismo tiempo, desde cualquier lugar del mundo.</p>
+<a class="btn" href="#desarrollo">Empezar a explorar</a>
+</div>
+<figure class="reveal">
+<svg viewBox="0 0 400 260" role="img" aria-label="Control de videojuego estilizado">
+<defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+<path d="M110 90h180c40 0 70 60 75 105 3 25-25 35-45 15l-35-35H115l-35 35c-20 20-48 10-45-15 5-45 35-105 75-105z" fill="url(#g1)"/>
+<rect x="95" y="115" width="14" height="44" rx="3" fill="#0d1020"/><rect x="80" y="130" width="44" height="14" rx="3" fill="#0d1020"/>
+<circle cx="285" cy="122" r="10" fill="#0d1020"/><circle cx="315" cy="142" r="10" fill="#0d1020"/><circle cx="255" cy="142" r="10" fill="#0d1020"/>
+<circle cx="200" cy="40" r="5" fill="#00d4ff"/><circle cx="60" cy="60" r="3" fill="#8b5cf6"/><circle cx="350" cy="50" r="4" fill="#00d4ff"/>
+</svg>
+<figcaption>Ilustración 1. Control de videojuego: la puerta de entrada al mundo digital.</figcaption>
+</figure>
+</section>
+
+<section id="resumen">
+<h2 class="reveal">¿De qué trata este sitio?</h2>
+<div class="grid c3">
+<div class="card reveal"><h3>🛠️ Crear</h3><p>Un videojuego combina programación, arte, sonido y diseño. Aquí verás las etapas y herramientas principales.</p></div>
+<div class="card reveal"><h3>🌐 Conectar</h3><p>Los juegos en línea dependen de servidores que reciben acciones, las validan y las envían a todos los jugadores.</p></div>
+<div class="card reveal"><h3>🧠 Aprender</h3><p>Al final puedes poner a prueba lo aprendido con un quiz interactivo.</p></div>
+</div>
+</section>
+
+<section id="desarrollo">
+<h2 class="reveal">Desarrollo de videojuegos</h2>
+<p class="reveal" style="color:var(--mut)">Hacer un videojuego es un trabajo en equipo que avanza por etapas. Un estudio pequeño puede tener pocas personas; uno grande, cientos.</p>
+<div class="two">
+<figure class="reveal">
+<svg viewBox="0 0 400 220" role="img" aria-label="Cinco etapas del desarrollo conectadas en secuencia">
+<g font-family="sans-serif" font-size="12" text-anchor="middle" fill="#e8ebff">
+<circle cx="50" cy="110" r="28" fill="#00d4ff"/><text x="50" y="114" fill="#06081a">Idea</text>
+<circle cx="125" cy="110" r="28" fill="#4aa8ff"/><text x="125" y="114" fill="#06081a">Diseño</text>
+<circle cx="200" cy="110" r="28" fill="#6f7cff"/><text x="200" y="114">Código</text>
+<circle cx="275" cy="110" r="28" fill="#8b5cf6"/><text x="275" y="114">Pruebas</text>
+<circle cx="350" cy="110" r="28" fill="#b05cf6"/><text x="350" y="114">Lanzar</text>
+<path d="M78 110h19M153 110h19M228 110h19M303 110h19" stroke="#a5abd6" stroke-width="3"/>
+</g></svg>
+<figcaption>Ilustración 2. Etapas generales: idea, diseño, programación, pruebas y lanzamiento.</figcaption>
+</figure>
+<div class="card reveal"><h3>Etapas del proceso</h3><ul>
+<li><b>Preproducción:</b> se define la idea, el género y las reglas del juego.</li>
+<li><b>Producción:</b> se crean personajes, escenarios, sonidos y se programa la lógica.</li>
+<li><b>Pruebas:</b> se buscan errores (bugs) y se ajusta la dificultad.</li>
+<li><b>Lanzamiento y soporte:</b> se publica y se corrigen problemas con actualizaciones.</li>
+</ul></div>
+</div>
+<h3 class="reveal" style="margin-top:1.8rem">Motores y lenguajes más usados</h3>
+<div class="chips" id="chips"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="2d">2D</button><button class="chip" data-f="3d">3D</button><button class="chip" data-f="web">Web</button></div>
+<div class="wrap reveal"><table>
+<tr><th>Herramienta</th><th>Lenguaje principal</th><th>Ideal para</th></tr>
+<tr data-t="2d 3d"><td>Unity</td><td>C#</td><td>Juegos 2D, 3D y móviles</td></tr>
+<tr data-t="2d 3d"><td>Godot</td><td>GDScript / C#</td><td>Proyectos libres y principiantes</td></tr>
+<tr data-t="3d"><td>Unreal Engine</td><td>C++ / Blueprints</td><td>Gráficos 3D de alta calidad</td></tr>
+<tr data-t="2d web"><td>Navegador web</td><td>JavaScript</td><td>Juegos ligeros sin instalar nada</td></tr>
+</table></div>
+</section>
+
+<section id="servidores">
+<h2 class="reveal">Servidores multijugador</h2>
+<p class="reveal" style="color:var(--mut)">En un juego en línea, cada jugador envía sus acciones a un servidor. El servidor decide qué ocurre realmente y actualiza a todos para que vean lo mismo.</p>
+<div class="two">
+<figure class="reveal">
+<svg viewBox="0 0 400 240" role="img" aria-label="Cuatro jugadores conectados a un servidor central">
+<g stroke="#00d4ff" stroke-width="2" stroke-dasharray="5 4"><path d="M200 120L60 50M200 120L340 50M200 120L60 190M200 120L340 190"/></g>
+<rect x="165" y="90" width="70" height="60" rx="8" fill="#8b5cf6"/>
+<rect x="175" y="100" width="50" height="10" rx="2" fill="#0d1020"/><rect x="175" y="116" width="50" height="10" rx="2" fill="#0d1020"/><circle cx="185" cy="138" r="4" fill="#22c55e"/>
+<g fill="#00d4ff"><rect x="35" y="35" width="50" height="32" rx="5"/><rect x="315" y="35" width="50" height="32" rx="5"/><rect x="35" y="175" width="50" height="32" rx="5"/><rect x="315" y="175" width="50" height="32" rx="5"/></g>
+<g font-family="sans-serif" font-size="11" fill="#e8ebff" text-anchor="middle"><text x="200" y="170">Servidor</text><text x="60" y="90">Jugador 1</text><text x="340" y="90">Jugador 2</text><text x="60" y="228">Jugador 3</text><text x="340" y="228">Jugador 4</text></g>
+</svg>
+<figcaption>Ilustración 3. Modelo cliente-servidor: todos los jugadores se conectan a un servidor central.</figcaption>
+</figure>
+<figure class="reveal">
+<svg viewBox="0 0 400 240" role="img" aria-label="Gráfico de barras que compara ping bajo, medio y alto">
+<g font-family="sans-serif" font-size="12" fill="#e8ebff" text-anchor="middle">
+<rect x="60" y="150" width="70" height="50" rx="6" fill="#22c55e"/><text x="95" y="145">20 ms</text><text x="95" y="220">Excelente</text>
+<rect x="165" y="110" width="70" height="90" rx="6" fill="#eab308"/><text x="200" y="105">80 ms</text><text x="200" y="220">Aceptable</text>
+<rect x="270" y="50" width="70" height="150" rx="6" fill="#ef4444"/><text x="305" y="45">200 ms</text><text x="305" y="220">Lento (lag)</text>
+</g></svg>
+<figcaption>Ilustración 4. La latencia (ping) se mide en milisegundos; menos es mejor.</figcaption>
+</figure>
+</div>
+<div class="grid c2" style="margin-top:1.2rem">
+<div class="card reveal"><h3>Conceptos clave</h3><ul>
+<li><b>Latencia:</b> tiempo que tarda un mensaje en ir y volver.</li>
+<li><b>Tick rate:</b> cuántas veces por segundo el servidor actualiza el juego.</li>
+<li><b>Servidor autoritativo:</b> el servidor valida todo para evitar trampas.</li>
+<li><b>Predicción en el cliente:</b> tu juego anticipa el movimiento mientras llega la respuesta.</li>
+</ul></div>
+<div class="card reveal"><h3>Recomendaciones</h3><ul>
+<li>Usa cable de red o Wi-Fi estable para reducir el lag.</li>
+<li>Elige el servidor más cercano a tu región.</li>
+<li>Nunca compartas tus contraseñas de juego.</li>
+<li>Si programas, no confíes en datos enviados por el cliente.</li>
+</ul></div>
+</div>
+<div class="card reveal sim" style="margin-top:1.2rem">
+<h3>🧪 Simulador de latencia</h3>
+<p>Mueve el control y mira cuánto tarda tu acción en ir al servidor y volver.</p>
+<div class="lane"><span>🎮</span><span class="dot" id="dot"></span><span>🖥️</span></div>
+<input type="range" id="ping" min="10" max="400" value="40" aria-label="Latencia en milisegundos">
+<p>Ping: <b id="pv">40</b> ms · <span class="badge" id="pb">Excelente</span></p>
+<p id="pt" style="color:var(--mut)"></p>
+</div>
+<h3 class="reveal" style="margin-top:1.8rem">Preguntas frecuentes</h3>
+<details class="reveal"><summary>¿Por qué existe el lag?</summary><p>Porque los datos viajan por cables y routers; mientras más lejos esté el servidor o más saturada la red, más tarda la respuesta.</p></details>
+<details class="reveal"><summary>¿Qué es un servidor dedicado?</summary><p>Es una máquina que se usa solo para alojar partidas, sin que nadie juegue en ella. Es más estable que dejar que un jugador haga de servidor.</p></details>
+<details class="reveal"><summary>¿Cómo se evitan las trampas?</summary><p>El servidor autoritativo revisa cada acción: si algo es imposible (por ejemplo, moverse demasiado rápido), la rechaza.</p></details>
+</section>
+
+<section id="juego">
+<h2 class="reveal">Minijuego: reflejos de red</h2>
+<div class="card reveal">
+<p>Atrapa los paquetes 🎯 que aparecen en la cuadrícula. Tienes 15 segundos. ¡Cada acierto cuenta como un paquete recibido!</p>
+<div class="stats"><span>Puntos: <b id="sc">0</b></span><span>Tiempo: <b id="tm">15</b> s</span><span>Récord: <b id="rc">0</b></span></div>
+<div class="board" id="board"></div>
+<button class="btn" id="go">Iniciar</button>
+</div>
+</section>
+
+<section id="quiz">
+<h2 class="reveal">Quiz interactivo</h2>
+<div class="card quiz reveal">
+<p id="prog" style="color:var(--mut)"></p>
+<p class="q" id="qt"></p>
+<div id="ops"></div>
+<p id="fb" role="status"></p>
+<button class="btn" id="next" style="display:none">Siguiente</button>
+</div>
+</section>
+
+<section id="fuentes">
+<h2 class="reveal">Fuentes consultadas</h2>
+<ul class="src">
+<li class="reveal"><b>Introducción a Unity Learn</b><small>Unity Technologies · Consultado: 18/12/2026</small><a href="https://learn.unity.com" target="_blank" rel="noopener">learn.unity.com</a></li>
+<li class="reveal"><b>Documentación oficial de Godot Engine</b><small>Godot Foundation / comunidad · Consultado: 18/12/2026</small><a href="https://docs.godotengine.org" target="_blank" rel="noopener">docs.godotengine.org</a></li>
+<li class="reveal"><b>Desarrollo de juegos (Game development)</b><small>MDN Web Docs, Mozilla · Consultado: 18/12/2026</small><a href="https://developer.mozilla.org/es/docs/Games" target="_blank" rel="noopener">developer.mozilla.org/es/docs/Games</a></li>
+<li class="reveal"><b>Fast-Paced Multiplayer</b><small>Gabriel Gambetta · Consultado: 18/12/2026</small><a href="https://www.gabrielgambetta.com/client-server-game-architecture.html" target="_blank" rel="noopener">gabrielgambetta.com</a></li>
+<li class="reveal"><b>What Every Programmer Needs To Know About Game Networking</b><small>Glenn Fiedler, Gaffer On Games · Consultado: 18/12/2026</small><a href="https://gafferongames.com/post/what_every_programmer_needs_to_know_about_game_networking/" target="_blank" rel="noopener">gafferongames.com</a></li>
+</ul>
+</section>
+</main>
+<footer>PixelNet · Proyecto educativo · Unidad Educativa "Carmen Mora de Encalada" · 2026–2027</footer>
+
+<script>
+const btn=document.getElementById('btn'),menu=document.getElementById('menu');
+btn.onclick=()=>{const o=menu.classList.toggle('open');btn.setAttribute('aria-expanded',o);btn.textContent=o?'✕':'☰'};
+menu.querySelectorAll('a').forEach(a=>a.onclick=()=>{menu.classList.remove('open');btn.textContent='☰'});
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('show')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const links=[...menu.querySelectorAll('a')];
+const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)links.forEach(l=>l.classList.toggle('act',l.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>so.observe(s));
+
+const Q=[
+{q:"¿Qué significa «latencia» en un juego en línea?",o:["La calidad de los gráficos","El tiempo que tarda un mensaje en ir y volver al servidor","El número de jugadores en la partida"],c:1},
+{q:"¿Para qué sirve un servidor autoritativo?",o:["Para validar las acciones y evitar trampas","Para guardar las capturas de pantalla","Para descargar el juego más rápido"],c:0},
+{q:"¿Qué lenguaje se usa principalmente en Unity?",o:["C#","Python","SQL"],c:0},
+{q:"¿Qué etapa sirve para encontrar y corregir errores?",o:["Preproducción","Pruebas","Lanzamiento"],c:1}
+];
+let i=0,pts=0;
+const qt=document.getElementById('qt'),ops=document.getElementById('ops'),fb=document.getElementById('fb'),nx=document.getElementById('next'),pg=document.getElementById('prog');
+function show(){
+ const q=Q[i];pg.textContent='Pregunta '+(i+1)+' de '+Q.length;qt.textContent=q.q;ops.innerHTML='';fb.textContent='';nx.style.display='none';
+ q.o.forEach((t,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>pick(k,b);ops.appendChild(b)});
+}
+function pick(k,b){
+ const q=Q[i],all=ops.querySelectorAll('.opt');
+ all.forEach(x=>x.disabled=true);
+ all[q.c].classList.add('ok');
+ if(k===q.c){pts++;fb.textContent='✅ ¡Correcto!'}else{b.classList.add('bad');fb.textContent='❌ Incorrecto. La respuesta correcta está en verde.'}
+ nx.textContent=i<Q.length-1?'Siguiente':'Ver resultado';nx.style.display='inline-block';
+}
+nx.onclick=()=>{
+ if(i<Q.length-1){i++;show()}
+ else{pg.textContent='Quiz terminado';qt.textContent='Obtuviste '+pts+' de '+Q.length+' puntos '+(pts===Q.length?'🏆':pts>=2?'👍':'📚');ops.innerHTML='';fb.textContent='';nx.textContent='Reintentar';nx.onclick=()=>{i=0;pts=0;nx.onclick=null;location.reload()}}
+};
+show();
+
+// Filtro de tabla
+document.getElementById('chips').onclick=e=>{
+ const f=e.target.dataset.f;if(!f)return;
+ document.querySelectorAll('#chips .chip').forEach(c=>c.classList.toggle('on',c===e.target));
+ document.querySelectorAll('tr[data-t]').forEach(r=>r.classList.toggle('hide',f!=='all'&&!r.dataset.t.split(' ').includes(f)));
+};
+// Simulador de latencia
+const pr=document.getElementById('ping'),dot=document.getElementById('dot');
+function sim(){
+ const v=+pr.value,pv=document.getElementById('pv'),pb=document.getElementById('pb'),pt=document.getElementById('pt');
+ pv.textContent=v;
+ const [t,c,m]=v<=50?['Excelente','#22c55e','Tu disparo se confirma casi al instante.']:v<=120?['Aceptable','#eab308','Se nota un pequeño retraso, pero se puede jugar bien.']:['Lento (lag)','#ef4444','Verás saltos y retrasos: tus acciones tardan en confirmarse.'];
+ pb.textContent=t;pb.style.background=c;
+ pt.textContent=m+' (ida y vuelta: '+v+' ms)';
+ dot.style.setProperty('--d',(0.25+v/150)+'s');
+ dot.style.setProperty('--w',Math.max(40,dot.parentElement.clientWidth-110)+'px');
+}
+pr.oninput=sim;window.addEventListener('resize',sim);sim();
+// Minijuego
+const board=document.getElementById('board'),goB=document.getElementById('go');
+let sc=0,tm=15,rec=0,run=false,cur=-1,t1,t2;
+const holes=[];
+for(let k=0;k<9;k++){const h=document.createElement('button');h.className='hole';h.setAttribute('aria-label','Casilla '+(k+1));h.onclick=()=>{if(run&&k===cur){sc++;document.getElementById('sc').textContent=sc;h.textContent='✅';cur=-1;h.classList.remove('t')}};board.appendChild(h);holes.push(h)}
+function nextT(){
+ holes.forEach(h=>{h.classList.remove('t');h.textContent=''});
+ cur=Math.floor(Math.random()*9);holes[cur].classList.add('t');holes[cur].textContent='🎯';
+}
+goB.onclick=()=>{
+ if(run)return;
+ run=true;sc=0;tm=15;document.getElementById('sc').textContent=0;document.getElementById('tm').textContent=15;goB.textContent='Jugando...';
+ nextT();t1=setInterval(nextT,800);
+ t2=setInterval(()=>{tm--;document.getElementById('tm').textContent=tm;if(tm<=0){clearInterval(t1);clearInterval(t2);run=false;cur=-1;holes.forEach(h=>{h.classList.remove('t');h.textContent=''});if(sc>rec){rec=sc;document.getElementById('rc').textContent=rec}goB.textContent='Jugar de nuevo ('+sc+' pts)'}},1000);
+};
+</script>
+</body>
+</html>
